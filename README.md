@@ -39,16 +39,16 @@ python -m pytest -q tests      # 51 tests, about 10 s
 
 **LLM runs.** Three seeds, 198 tasks per seed and configuration, models served by Ollama on
 one Apple Silicon workstation (64 GB), temperature 0.2, at most eight turns per step.
-`results/stage2_llm_combined/` merges two runs: B0, B1 and B2 from
-`results/stage2_llm_local/`, and L2 and L3 from `results/stage2_llm_local_v2/`. The L2 and L3
-rows in `results/stage2_llm_local/` come from an earlier version of the level-2 check (earlier
-conflicting event only, without the other contributions of the earlier actor) and are kept only
-for the record; they are not used in the paper. To repeat:
+`results/stage2_llm_combined/` merges three runs: B0, B1 and B2 from `results/stage2_llm_local/`,
+L2 from `results/stage2_llm_local_v2/` and L3 from `results/stage2_llm_local_v3/`. Earlier L2/L3 rows
+are kept only for the record: those in `stage2_llm_local/` predate the current level-2 check, and the L3
+rows in `stage2_llm_local_v2/` predate counting at most one pairing per object. To repeat:
 
 ```bash
 ./run_mac.sh setup
 CONFIGS=B0,B1,B2 OUT=results/stage2_llm_local ./run_mac.sh run      # about 3 h per run, 2 in parallel
-CONFIGS=L2,L3 OUT=results/stage2_llm_local_v2 ./run_mac.sh run
+CONFIGS=L2 OUT=results/stage2_llm_local_v2 ./run_mac.sh run
+CONFIGS=L3 OUT=results/stage2_llm_local_v3 ./run_mac.sh run
 OUT=results/stage2_llm_local_v2 ./run_mac.sh status
 ```
 
