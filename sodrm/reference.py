@@ -143,8 +143,12 @@ def ref_decide(policy, reg, sources, accepted: List, e) -> str:
         if not c.applies(_otype(e.obj), dict(e.attrs)):
             continue
         if c.conflict and e.op in c.conflict:
-            hist = [x.actor for (x, y) in _conflict_pairs(c, accepted) if y.actor == e.actor]
-            last = hist[-c.history:] if c.history > 0 else hist[-1:]
+            n_h = max(c.history, 1)
+            hist = []  # (earlier actor, object), at most one per object among the last H
+            for (x, y) in _conflict_pairs(c, accepted):
+                if y.actor == e.actor and (x.actor, y.obj) not in hist[-n_h:]:
+                    hist.append((x.actor, y.obj))
+            last = [a for a, _ in hist[-n_h:]]
             for x in accepted:
                 if (x.obj == e.obj and c.applies(_otype(x.obj), dict(x.attrs))
                         and x.op in c.conflict and x.op != e.op and e.t - x.t <= c.window):

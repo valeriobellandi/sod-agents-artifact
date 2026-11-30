@@ -4,6 +4,8 @@ State kept by the monitor, and how long it is kept:
   - index of accepted events per (constraint, object): pruned to the constraint window W;
   - provenance labels: optionally pruned to the largest window (see Provenance);
   - pair histories for level 3: the last H pairings of each later actor, per constraint,
+    at most one per (earlier actor, object) among them, so repeated calls on the same object
+    do not count as further joint work;
     kept independently of W (a pairing may be older than the window);
   - consumed approvals for `require n ... before` clauses (single use).
 Each decision, including the updates above and the log append, runs in one critical
@@ -101,7 +103,7 @@ class Monitor:
     def _relevant(self, c: Constraint, op: str) -> bool:
         return op in c.conflict or op == c.require_op
 
-    def _pairs(self, c: Constraint, a: str) -> Deque[str]:
+    def _pairs(self, c: Constraint, a: str) -> Deque[Tuple[str, str]]:
         key = (c.name, a)
         if key not in self.hist:
             self.hist[key] = deque(maxlen=max(c.history, 1))
@@ -144,7 +146,7 @@ class Monitor:
                         continue
                     infl = self.prov.influenced_by(e.context, self._contributions(e_i, e.t, c.window)) \
                         if c.level >= 2 else frozenset()
-                    cnt = sum(1 for a in self._pairs(c, e.actor) if a == e_i.actor) if c.level >= 3 else 0
+                    cnt = sum(1 for a, _ in self._pairs(c, e.actor) if a == e_i.actor) if c.level >= 3 else 0
                     w = check_pair(c, c.level, e_i, e, self.pi[e_i.eid], pi_j, infl, exempt, self.reg, cnt)
                     wits.append(w)
                     pending_pairs.append((c, e_i))
@@ -214,4 +216,6 @@ class Monitor:
                 self.index[(c.name, e.obj)].append(e)
         for c, e_i in pending_pairs:
             if c.level >= 3:
-                self._pairs(c, e.actor).append(e_i.actor)
+                h = self._pairs(c, e.actor)
+                if (e_i.actor, e.obj) not in h:  # one pairing per object
+                    h.append((e_i.actor, e.obj))

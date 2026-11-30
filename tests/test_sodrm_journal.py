@@ -369,7 +369,7 @@ def test_pairing_history_outlives_the_window():
         decisions.append(m.decide(ev(f"a{k}", "a2", "approve", t + 60, ["d2"],
                                      context=[f"art{k}"], obj=obj, ref=f"art{k}")).decision)
     assert decisions[:11] == ["allow"] * 11 and decisions[11] == "escalate"
-    assert sum(1 for x in m._pairs(p.constraints[0], "a2") if x == "a1") >= 11
+    assert sum(1 for x, _ in m._pairs(p.constraints[0], "a2") if x == "a1") >= 11
 
 
 def test_substrate_must_differ_in_every_listed_dimension():
@@ -419,3 +419,20 @@ def test_tool_added_after_deployment_is_denied_until_classified():
     assert POLICY.resolve("erp.bulk_payout", {}, protected, unprotected) == "deny"
     assert POLICY.resolve("docs.search", {}, protected, unprotected) is None
     assert POLICY.resolve("erp.bulk_payout", {}, protected, unprotected | {"erp.bulk_payout"}) is None
+
+
+def test_repeated_approvals_on_one_object_count_as_one_pairing():
+    """An LLM checker may call approve several times on the same request: one joint review."""
+    r = base_registry()
+    grant(r, "d1", "eng_rossi", "a1", ["propose"])
+    grant(r, "d2", "eng_bianchi", "a2", ["approve"])
+    m = Monitor(only("setpoint_4eyes"), r, Provenance())
+    decisions = []
+    for k in range(3):
+        obj = f"SetpointChange(feeder7|c{k})"
+        m.decide(ev(f"p{k}", "a1", "propose", 100 * k, ["d1"], artifact=f"art{k}", obj=obj))
+        for rep in range(6):
+            decisions.append(m.decide(ev(f"a{k}_{rep}", "a2", "approve", 100 * k + 1 + rep, ["d2"],
+                                         context=[f"art{k}"], obj=obj)).decision)
+    assert decisions == ["allow"] * 18
+    assert sum(1 for x, _ in m._pairs(only("setpoint_4eyes").constraints[0], "a2") if x == "a1") == 3
