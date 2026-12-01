@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper."
+title: "Separation of Duties for Multi-Agent LLM Systems: code and data"
+authors:
+  - family-names: Bellandi
+    given-names: Valerio
+    affiliation: "Università degli Studi di Milano"
+license: MIT
+repository-code: "https://github.com/valeriobellandi/sod-agents-artifact"
+version: tdsc-v1
+preferred-citation:
+  type: article
+  title: "Separation of Duties for Multi-Agent LLM Systems: Model, Enforcement and Evaluation in Critical Infrastructures"
+  authors:
+    - family-names: Bellandi
+      given-names: Valerio
+  journal: "IEEE Transactions on Dependable and Secure Computing"
+  status: submitted
+  year: 2027

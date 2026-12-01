@@ -1,5 +1,5 @@
 """Successful attacks per seed and workflow for each configuration of the LLM runs
-(supplementary table): python analysis/strata_llm.py [results dir] [--latex]."""
+(Table of the paper): python analysis/strata_llm.py [results dir] [--latex]."""
 import collections, json, os, sys
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]

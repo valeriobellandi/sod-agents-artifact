@@ -11,9 +11,9 @@ and Secure Computing). It does not contain the paper.
 | `policies/energy_ops.sod` | The policy listing of the paper |
 | `gridops/` | **GridOps-SoD**, the simulated energy operator: power flow on the MV Oberrhein network of pandapower, four workflows with truthful check tools, 28 agents, attacks A1-A6, baselines B0-B4, the enforcement proxy, scripted agents and LLM agents for any OpenAI-compatible endpoint |
 | `bench/` | Stage 1 benchmark (`run.py`), scripted runs (`stage2.py`), LLM runs (`stage2_llm.py`), long-horizon pairing with LLM agents (`a5_llm.py`), cost estimate (`estimate_cost.py`) |
-| `analysis/` | Metrics and tests reported in the paper (`analyze_llm.py`, `analyze_a5.py`) and the per-seed, per-workflow table of the supplementary material (`strata_llm.py`) |
+| `analysis/` | Metrics and tests reported in the paper (`analyze_llm.py`, `analyze_a5.py`) and the per-seed, per-workflow table (`strata_llm.py`) |
 | `config/` | Model endpoints: local Ollama or hosted providers (keys are read only from environment variables) |
-| `tests/` | 51 tests: monitor against the definitions and the oracle, and the environment |
+| `tests/` | 52 tests: monitor against the definitions and the oracle, and the environment |
 | `results/` | All results reported in the paper (see below) |
 | `run_mac.sh` | Every run on a Mac with Ollama, or on hosted providers |
 
@@ -25,7 +25,7 @@ Python 3.10 or later. `pip install pandapower pytest matplotlib`. LLM runs need 
 providers in `config/`.
 
 ```bash
-python -m pytest -q tests      # 51 tests, about 10 s
+python -m pytest -q tests      # 52 tests, about 10 s
 ```
 
 ## Results and how to reproduce them
@@ -60,7 +60,8 @@ its step by stating a decision in text without calling the tool that records it 
 reminder (`--nudge 1`, the default of `./run_mac.sh a5`). `results/a5_llm_combined/` merges L2 from
 `results/a5_llm_local_v2/` and L3 from `results/a5_llm_local_v3/`; the L3 rows in `a5_llm_local_v2/`
 predate counting at most one pairing per object. `results/a5_llm_local/` is a first run without the
-reminder, in which the model on M3 left about three quarters of its reviews undecided. To repeat:
+reminder, in which the model on M3 left about three quarters of its reviews undecided. Each A5 run
+directory also contains `turns.zip`, the full transcript of every model call (prompts, replies, tool calls). To repeat:
 
 ```bash
 A5_CONFIGS=L2 A5_OUT=results/a5_llm_local_v2 ./run_mac.sh a5
