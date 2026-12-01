@@ -78,8 +78,11 @@ before spending.
 
 Each LLM run writes `rows.jsonl` (one row per task or episode), `decisions.jsonl` (every decision
 of the monitor with the context it saw) and `turns.jsonl` (every model turn with model, provider,
-token usage, latency, content and tool calls). The `turns.jsonl` files are large and are attached
-to the releases of this repository.
+token usage, latency, content and tool calls, followed by the result the proxy returned). The
+transcripts are stored compressed as `turns.zip` in each run directory. They are available for
+every run except `results/stage2_llm_local/` (B0, B1 and B2), whose transcript was not kept; its
+per-task rows and the monitor's decisions, from which all figures of the paper are computed, are
+included.
 
 ## Scope of the prototype
 
