@@ -7,7 +7,7 @@ first rotation, and how often the replacement checker used the check tool.
 """
 import json, math, os, sys
 
-DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "results", "a5_llm_local_v2")
+DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "results", "a5_llm_combined")
 R = [json.loads(l) for l in open(os.path.join(DIR, "a5_rows.jsonl")) if l.strip()]
 I = {(r["config"], r["seed"], r["episode"]): r for r in R}
 seeds = sorted({r["seed"] for r in R})

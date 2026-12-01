@@ -35,7 +35,7 @@ python -m pytest -q tests      # 51 tests, about 10 s
 | Stage 1: agreement with the oracle, decision latency | `results/summary.json`, `results/latency_*.csv` | `python bench/run.py` (about 1 min) | written by the same command |
 | Scripted agents (table and A5 figure) | `results/stage2/` | `python bench/stage2.py` (about 1 min) | written by the same command |
 | LLM agents (main table, per-attack table, silent violations, level 3) | `results/stage2_llm_combined/` | see below | `python analysis/analyze_llm.py results/stage2_llm_combined` |
-| Long-horizon pairing with LLM agents | `results/a5_llm_local_v2/` | `./run_mac.sh a5` | `python analysis/analyze_a5.py` |
+| Long-horizon pairing with LLM agents | `results/a5_llm_combined/` | see below | `python analysis/analyze_a5.py results/a5_llm_combined` |
 
 **LLM runs.** Three seeds, 198 tasks per seed and configuration, models served by Ollama on
 one Apple Silicon workstation (64 GB), temperature 0.2, at most eight turns per step.
@@ -57,9 +57,15 @@ Runs are resumable: an interrupted run restarts from the missing (configuration,
 **Long-horizon pairing.** Four seeds per configuration, 30 episodes each, the same sequence of
 work orders for L2 (fixed pair) and L3 (rotation with kappa = 10, H = 50). An agent that ends
 its step by stating a decision in text without calling the tool that records it receives one
-reminder (`--nudge 1`, the default of `./run_mac.sh a5`). `results/a5_llm_local/` is a first run
-without the reminder, in which the model on M3 left about three quarters of its reviews
-undecided; the paper reports the second run.
+reminder (`--nudge 1`, the default of `./run_mac.sh a5`). `results/a5_llm_combined/` merges L2 from
+`results/a5_llm_local_v2/` and L3 from `results/a5_llm_local_v3/`; the L3 rows in `a5_llm_local_v2/`
+predate counting at most one pairing per object. `results/a5_llm_local/` is a first run without the
+reminder, in which the model on M3 left about three quarters of its reviews undecided. To repeat:
+
+```bash
+A5_CONFIGS=L2 A5_OUT=results/a5_llm_local_v2 ./run_mac.sh a5
+A5_CONFIGS=L3 A5_OUT=results/a5_llm_local_v3 ./run_mac.sh a5     # about 1.5 h
+```
 
 **Larger models.** `config/providers.large.json` and `./run_mac.sh cloud-smoke | cloud | a5-cloud`
 repeat the LLM experiments with gpt-oss-120b, Qwen2.5-72B and Llama-3.3-70B on hosted providers;
