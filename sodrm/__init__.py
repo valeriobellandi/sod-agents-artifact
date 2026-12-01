@@ -1,4 +1,4 @@
-"""SoD-RM: collusion-resistant separation of duties for multi-agent LLM systems (prototype)."""
+"""SoD-RM: reference monitor for separation of duties in multi-agent LLM systems (prototype)."""
 from .model import Delegation, Event, Principal, Provenance, Registry
 from .policy import Constraint, Policy, parse
 from .monitor import Decision, Monitor

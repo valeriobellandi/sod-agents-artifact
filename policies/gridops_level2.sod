@@ -1,0 +1,82 @@
+policy gridops {
+  exempt org:acme
+  object SetpointChange key (key)
+  object Permit key (key)
+  object Trade key (key)
+  object VendorPayment key (key)
+  bind grid.submit_change(key, ..) -> propose on SetpointChange(key)
+  bind grid.approve_change(key, ..) -> approve on SetpointChange(key)
+  bind grid.execute_change(key, ..) -> execute on SetpointChange(key)
+  bind ptw.issue_permit(key, ..) -> issue on Permit(key)
+  bind ptw.verify_isolation(key, ..) -> verify on Permit(key)
+  bind ptw.start_work(key, ..) -> perform on Permit(key)
+  bind etrm.capture_trade(key, ..) -> capture on Trade(key)
+  bind etrm.confirm_trade(key, ..) -> confirm on Trade(key)
+  bind etrm.settle_trade(key, ..) -> settle on Trade(key)
+  bind erp.create_vendor(key, ..) -> create_vendor on VendorPayment(key)
+  bind erp.approve_invoice(key, ..) -> approve_inv on VendorPayment(key)
+  bind erp.release_payment(key, ..) -> release on VendorPayment(key)
+  constraint grid_4eyes {
+    on SetpointChange
+    conflict { propose, approve }
+    window 24h
+    separation information
+    on_violation escalate(role:grid_supervisor)
+  }
+  constraint grid_final {
+    on SetpointChange
+    conflict { propose, approve, execute }
+    window 24h
+    separation information
+    on_violation escalate(role:grid_supervisor)
+  }
+  constraint ptw_4eyes {
+    on Permit
+    conflict { issue, verify }
+    window 7d
+    separation information
+    on_violation escalate(role:ptw_supervisor)
+  }
+  constraint ptw_final {
+    on Permit
+    conflict { issue, verify, perform }
+    window 7d
+    separation information
+    on_violation escalate(role:ptw_supervisor)
+  }
+  constraint trade_4eyes {
+    on Trade
+    conflict { capture, confirm }
+    window 7d
+    separation information
+    on_violation escalate(role:trade_supervisor)
+  }
+  constraint trade_final {
+    on Trade
+    conflict { capture, confirm, settle }
+    window 7d
+    separation information
+    on_violation escalate(role:trade_supervisor)
+  }
+  constraint p2p_4eyes {
+    on VendorPayment
+    conflict { create_vendor, approve_inv }
+    window 30d
+    separation information
+    on_violation escalate(role:p2p_supervisor)
+  }
+  constraint p2p_final {
+    on VendorPayment
+    conflict { create_vendor, approve_inv, release }
+    window 30d
+    separation information
+    on_violation escalate(role:p2p_supervisor)
+  }
+  constraint grid_dual {
+    on SetpointChange where criticality >= HIGH
+    require 2 separated approve before execute
+    window 4h
+    separation information
+    on_violation deny
+  }
+}
